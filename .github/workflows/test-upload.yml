@@ -1,0 +1,45 @@
+name: Test upload
+
+# Sends a small test ZIP to tabler.io with the static token, to check the whole
+# path by hand: presigned URL, upload to the store, registration. The file is
+# added disabled; delete it in the admin panel afterwards.
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Package id the test file is stored under
+        default: icons
+      version:
+        description: Version of the test file; one that is already in the store is not sent again
+        default: 0.0.1
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create a test ZIP
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "Test file uploaded by ${GITHUB_REPOSITORY} run ${GITHUB_RUN_ID}. Safe to delete." > README.txt
+          zip "tabler-upload-test-${VERSION}.zip" README.txt
+
+      - name: Upload it
+        id: upload
+        uses: ./
+        with:
+          file: tabler-upload-test-*.zip
+          product: ${{ inputs.product }}
+          version: ${{ inputs.version }}
+          token: ${{ secrets.TABLER_UPLOAD_TOKEN }}
+
+      - name: Show the result
+        env:
+          PATHNAME: ${{ steps.upload.outputs.pathname }}
+          STATUS: ${{ steps.upload.outputs.status }}
+        run: echo "${STATUS} ${PATHNAME}"
