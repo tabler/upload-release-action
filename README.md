@@ -2,7 +2,8 @@
 
 A GitHub Action that sends a release package to the product files store of
 [tabler.io](https://tabler.io) and registers it as a download. Run it at the end of a
-release workflow and customers get the new version right away.
+release workflow and the new version is in the store right away. The site adds it
+disabled: customers get it once an admin enables it in the admin panel.
 
 ```yaml
 jobs:
@@ -44,8 +45,8 @@ jobs:
 2. Otherwise asks the site for a presigned URL and sends the file straight to the
    private Vercel Blob store, in parts. The bytes never pass through the site, so the
    file can be as large as the store allows (1 GB).
-3. Asks the site to register the file again. From then on the site serves it as the
-   newest version of the package.
+3. Asks the site to register the file again. The file is recorded disabled; once an
+   admin enables it, the site serves it as the newest version of the package.
 
 A version that is already in the store is never overwritten. To replace a broken
 package, delete it in the admin panel and run the workflow again.
@@ -55,8 +56,9 @@ package, delete it in the admin panel and run the workflow again.
 By default the action requests a [GitHub OIDC token](https://docs.github.com/en/actions/concepts/security/openid-connect)
 with the audience `https://tabler.io` and sends it as `Authorization: Bearer <token>`.
 The job needs `permissions: id-token: write`, and no secret has to be stored in the
-repository. The site verifies the signature and decides by the `repository` and `ref`
-claims which package a workflow may upload.
+repository. The site verifies the signature and decides by the claims of the token which package
+a workflow may upload: the repository, the branch, the workflow file and the event
+that started it. A token from any other workflow gets `403`.
 
 Pass `token` to send a static secret instead:
 
