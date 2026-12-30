@@ -1,0 +1,42 @@
+name: Upload release to tabler.io
+description: Uploads a release package (ZIP) to the tabler.io product files store and registers it as a download.
+author: Tabler
+
+branding:
+  icon: upload-cloud
+  color: blue
+
+inputs:
+  file:
+    description: Path to the ZIP file to upload, or a pattern that matches exactly one file (`packages-zip/tabler-*.zip`).
+    required: true
+  product:
+    description: Package id on tabler.io, e.g. `ui`, `icons`, `illustrations`, `emails`, `avatars`.
+    required: true
+  version:
+    description: Version of the package, e.g. `1.6.1`. Read from the file name (`tabler-1.6.1.zip`) when omitted.
+    required: false
+  url:
+    description: Origin of the site that receives the file.
+    required: false
+    default: https://tabler.io
+  token:
+    description: >-
+      Static bearer token for the site. When omitted the action authenticates with a GitHub OIDC
+      token, which needs `permissions: id-token: write` on the job.
+    required: false
+  audience:
+    description: Audience of the GitHub OIDC token. Defaults to the value of `url`.
+    required: false
+
+outputs:
+  pathname:
+    description: Pathname of the file in the store, `products/<product>/<version>/<file name>`.
+  version:
+    description: Version the file was uploaded as.
+  status:
+    description: "`registered` when the file was added, `exists` when this version was already there."
+
+runs:
+  using: node24
+  main: dist/index.cjs
